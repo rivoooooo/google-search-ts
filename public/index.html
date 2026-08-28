@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google</title>
+  <link rel="icon" href="https://www.google.com/favicon.ico">
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --text-main: #202124;
+      --text-muted: #70757a;
+      --text-link: #1a0dab;
+      --text-url: #202124;
+      --border-color: #dfe1e5;
+      --card-bg: #f8f9fa;
+      --hover-bg: #f1f3f4;
+      --dropdown-shadow: 0 4px 16px rgba(32,33,36,0.22);
+      --badge-bg: #e8f0fe;
+      --badge-text: #1a73e8;
+      --tag-border: #dadce0;
+      --header-border: #ebebeb;
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #202124;
+      --text-main: #e8eaed;
+      --text-muted: #9aa0a6;
+      --text-link: #8ab4f8;
+      --text-url: #bdc1c6;
+      --border-color: #5f6368;
+      --card-bg: #303134;
+      --hover-bg: #3c4043;
+      --dropdown-shadow: 0 6px 20px rgba(0,0,0,0.6);
+      --badge-bg: #2d3748;
+      --badge-text: #8ab4f8;
+      --tag-border: #5f6368;
+      --header-border: #3c4043;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background-color: var(--bg-color); color: var(--text-main); transition: background-color 0.2s, color 0.2s; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Top Navigation Header */
+    .nav-header { position: relative; z-index: 150; display: flex; justify-content: flex-end; align-items: center; padding: 14px 24px; gap: 14px; font-size: 13px; }
+    .nav-link { color: var(--text-main); text-decoration: none; padding: 6px 8px; border-radius: 4px; cursor: pointer; user-select: none; }
+    .nav-link:hover { color: var(--text-link); text-decoration: underline; }
+
+    .header-btn { background: none; border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 12px; border-radius: 18px; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; user-select: none; }
+    .header-btn:hover { background-color: var(--hover-bg); border-color: var(--tag-border); }
+
+    .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-main); position: relative; }
+    .icon-btn:hover { background-color: var(--hover-bg); }
+
+    .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #4285f4, #34a853); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; cursor: pointer; user-select: none; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    .user-avatar:hover { opacity: 0.9; }
+
+    /* Dropdown Popovers */
+    .popover-menu { position: absolute; top: 56px; right: 24px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: var(--dropdown-shadow); padding: 16px; z-index: 200; display: none; }
+    
+    /* Google Apps Grid Menu */
+    .apps-grid { display: grid; grid-template-columns: repeat(3, 84px); gap: 8px; }
+    .app-item { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 6px; border-radius: 12px; text-decoration: none; color: var(--text-main); font-size: 12px; gap: 6px; cursor: pointer; transition: background-color 0.15s; }
+    .app-item:hover { background-color: var(--hover-bg); }
+    .app-icon { font-size: 24px; }
+
+    /* Account Popover */
+    .account-popover { width: 280px; text-align: center; }
+    .acc-avatar-large { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #4285f4, #34a853); color: white; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; margin: 0 auto 12px; }
+    .acc-name { font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+    .acc-email { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+    .acc-stats-box { background: var(--card-bg); border-radius: 8px; padding: 10px; font-size: 13px; text-align: left; margin-bottom: 14px; border: 1px solid var(--border-color); }
+
+    /* 1. Homepage View */
+    #home-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; position: relative; z-index: 10; margin-top: -20px; }
+    .google-logo { font-size: 88px; font-weight: 500; letter-spacing: -3px; margin-bottom: 28px; user-select: none; }
+    .g-blue { color: #4285F4; }
+    .g-red { color: #EA4335; }
+    .g-yellow { color: #FBBC05; }
+    .g-green { color: #34A853; }
+
+    .search-box-outer { position: relative; width: 100%; max-width: 584px; z-index: 20; }
+    .search-bar-inner { display: flex; align-items: center; width: 100%; height: 48px; border: 1px solid var(--border-color); border-radius: 24px; padding: 0 16px; background-color: var(--bg-color); transition: box-shadow 0.2s, border-color 0.2s; }
+    .search-bar-inner:hover, .search-bar-inner:focus-within { box-shadow: 0 1px 6px rgba(32,33,36,0.28); border-color: transparent; }
+    .search-icon-svg { width: 20px; height: 20px; fill: var(--text-muted); margin-right: 12px; flex-shrink: 0; }
+    .search-input { flex: 1; height: 100%; border: none; outline: none; background: transparent; font-size: 16px; color: var(--text-main); }
+    
+    .home-buttons { margin-top: 28px; display: flex; gap: 12px; }
+    .g-btn { background-color: var(--card-bg); border: 1px solid var(--card-bg); border-radius: 4px; color: var(--text-main); font-size: 14px; padding: 0 16px; height: 36px; cursor: pointer; transition: all 0.2s; user-select: none; }
+    .g-btn:hover { border-color: var(--tag-border); box-shadow: 0 1px 1px rgba(0,0,0,0.1); }
+
+    .lang-hint { margin-top: 24px; font-size: 13px; color: var(--text-muted); }
+    .lang-hint a { color: var(--text-link); text-decoration: none; margin-left: 6px; cursor: pointer; }
+    .lang-hint a:hover { text-decoration: underline; }
+
+    /* Autocomplete Suggestions */
+    .suggestions-list { position: absolute; top: 52px; left: 0; right: 0; background-color: var(--bg-color); border-radius: 16px; box-shadow: var(--dropdown-shadow); border: 1px solid var(--border-color); overflow: hidden; display: none; z-index: 100; list-style: none; }
+    .suggestion-item { padding: 10px 18px; display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 15px; color: var(--text-main); }
+    .suggestion-item:hover, .suggestion-item.active { background-color: var(--hover-bg); }
+    .suggestion-item .sug-icon { width: 16px; height: 16px; fill: var(--text-muted); }
+
+    /* 2. Search Results View */
+    #results-container { display: none; flex: 1; }
+    .top-header-bar { position: sticky; top: 0; background-color: var(--bg-color); border-bottom: 1px solid var(--header-border); z-index: 90; padding: 14px 24px 0 24px; }
+    .top-header-row { display: flex; align-items: center; justify-content: space-between; }
+    .top-left-group { display: flex; align-items: center; gap: 28px; flex: 1; }
+    .mini-logo { font-size: 26px; font-weight: bold; text-decoration: none; letter-spacing: -1px; user-select: none; }
+    .top-search-wrap { position: relative; width: 660px; max-width: 60vw; }
+
+    /* Tabs Filter Bar */
+    .tabs-bar { display: flex; gap: 24px; margin-top: 14px; margin-left: 145px; font-size: 14px; color: var(--text-muted); }
+    .tab-item { padding-bottom: 8px; cursor: pointer; border-bottom: 3px solid transparent; text-decoration: none; color: var(--text-muted); display: flex; align-items: center; gap: 6px; user-select: none; }
+    .tab-item.active { color: var(--badge-text); border-bottom-color: var(--badge-text); font-weight: 500; }
+    .tab-item:hover { color: var(--text-main); }
+
+    /* Results Layout */
+    .results-main-layout { display: flex; padding: 20px 24px 40px 170px; gap: 60px; max-width: 1320px; }
+    .results-column { flex: 1; max-width: 652px; }
+    .knowledge-column { width: 360px; display: none; }
+
+    .stats-info { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; }
+    .result-card { margin-bottom: 32px; }
+    .result-url-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-url); margin-bottom: 4px; text-decoration: none; }
+    .result-favicon { width: 18px; height: 18px; border-radius: 50%; object-fit: contain; }
+    .result-url-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 500px; color: var(--text-muted); }
+    .result-title-link { font-size: 20px; color: var(--text-link); text-decoration: none; line-height: 1.35; display: inline-block; }
+    .result-title-link:hover { text-decoration: underline; }
+    
+    .badge-metrics { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; }
+    .score-badge { font-size: 11px; padding: 2px 6px; border-radius: 4px; background-color: var(--badge-bg); color: var(--badge-text); font-weight: 500; }
+
+    .result-snippet-text { font-size: 14px; color: var(--text-main); line-height: 1.58; margin-top: 6px; word-break: break-word; }
+    .result-snippet-text b { color: var(--text-main); font-weight: bold; }
+
+    /* Knowledge Panel */
+    .knowledge-box { border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; background-color: var(--card-bg); }
+    .kp-title { font-size: 22px; font-weight: 500; margin-bottom: 8px; }
+    .kp-subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+    .kp-desc { font-size: 14px; line-height: 1.5; color: var(--text-main); }
+
+    /* Pagination */
+    .pagination-bar { margin: 40px 0; display: flex; align-items: center; gap: 14px; }
+    .pager-google { font-size: 32px; font-weight: bold; letter-spacing: 2px; }
+    .pager-pages { display: flex; gap: 8px; align-items: center; }
+    .page-num { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 14px; text-decoration: none; color: var(--text-link); cursor: pointer; }
+    .page-num.active { background-color: #4285f4; color: white; font-weight: bold; }
+    .page-num:hover:not(.active) { background-color: var(--hover-bg); }
+
+    /* Crawler Modal */
+    .modal-backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 300; display: none; align-items: center; justify-content: center; }
+    .modal-box { background-color: var(--bg-color); border-radius: 12px; width: 500px; padding: 24px; box-shadow: 0 8px 30px rgba(0,0,0,0.3); border: 1px solid var(--border-color); }
+    .modal-title { font-size: 20px; font-weight: 500; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-close { cursor: pointer; font-size: 24px; border: none; background: none; color: var(--text-muted); }
+    .modal-form-group { margin-bottom: 16px; }
+    .modal-form-group label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+    .modal-input { width: 100%; height: 40px; border: 1px solid var(--border-color); border-radius: 6px; padding: 0 12px; background: transparent; color: var(--text-main); font-size: 14px; }
+    .modal-btn { width: 100%; height: 42px; background-color: #1a73e8; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; }
+    .modal-btn:hover { background-color: #1557b0; }
+    .crawl-status { margin-top: 12px; font-size: 13px; color: var(--text-muted); text-align: center; }
+
+    /* Footer */
+    .footer { margin-top: auto; background-color: var(--card-bg); border-top: 1px solid var(--border-color); font-size: 14px; color: var(--text-muted); padding: 14px 24px; display: flex; justify-content: space-between; position: relative; z-index: 10; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header for Homepage -->
+  <header class="nav-header" id="home-top-nav">
+    <span class="nav-link" onclick="quickSearch('Gmail 邮件')">Gmail</span>
+    <span class="nav-link" onclick="quickSearch('Google 图片')">图片</span>
+    <button class="header-btn" onclick="openCrawlerModal()">
+      <span>🕷️</span> 动态爬取建库
+    </button>
+    <button class="header-btn" onclick="toggleTheme()">
+      <span id="theme-icon">🌙</span> 主题
+    </button>
+    <!-- Apps Grid Button -->
+    <button class="icon-btn" title="Google 应用" onclick="toggleAppsMenu(event)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM6 4c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 12c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+      </svg>
+    </button>
+    <!-- User Avatar -->
+    <div class="user-avatar" title="Google 账号与引擎状态" onclick="toggleAccountMenu(event)">G</div>
+  </header>
+
+  <!-- Google Apps Popover Menu -->
+  <div class="popover-menu" id="apps-popover">
+    <div class="apps-grid">
+      <div class="app-item" onclick="quickSearch('Google 搜索')">
+        <span class="app-icon">🔍</span>
+        <span>搜索</span>
+      </div>
+      <div class="app-item" onclick="quickSearch('TypeScript')">
+        <span class="app-icon">📘</span>
+        <span>TS 文档</span>
+      </div>
+      <div class="app-item" onclick="quickSearch('PageRank 算法')">
+        <span class="app-icon">📊</span>
+        <span>PageRank</span>
+      </div>
+      <div class="app-item" onclick="quickSearch('搜索引擎 架构')">
+        <span class="app-icon">⚙️</span>
+        <span>索引引擎</span>
+      </div>
+      <div class="app-item" onclick="openCrawlerModal()">
+        <span class="app-icon">🕷️</span>
+        <span>网页爬虫</span>
+      </div>
+      <div class="app-item" onclick="quickSearch('Python')">
+        <span class="app-icon">🐍</span>
+        <span>Python</span>
+      </div>
+      <div class="app-item" onclick="quickSearch('React 框架')">
+        <span class="app-icon">⚛️</span>
+        <span>React</span>
+      </div>
+      <div class="app-item" onclick="quickSearch('Node.js')">
+        <span class="app-icon">🟢</span>
+        <span>Node.js</span>
+      </div>
+      <div class="app-item" onclick="quickSearch('Bun 运行时')">
+        <span class="app-icon">🥟</span>
+        <span>Bun</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account & Engine Status Popover -->
+  <div class="popover-menu account-popover" id="account-popover">
+    <div class="acc-avatar-large">G</div>
+    <div class="acc-name">Google Engine Admin</div>
+    <div class="acc-email">admin@google-ts-engine.local</div>
+    <div class="acc-stats-box">
+      <div><strong>引擎内核：</strong>TypeScript + BM25</div>
+      <div><strong>排名体系：</strong>PageRank Graph + TF-IDF</div>
+      <div id="acc-doc-count"><strong>索引文档：</strong>加载中...</div>
+      <div><strong>运行端口：</strong>3800</div>
+    </div>
+    <button class="header-btn" style="width: 100%; justify-content: center;" onclick="openCrawlerModal()">
+      爬取新网站加入索引
+    </button>
+  </div>
+
+  <!-- 1. Google Homepage View -->
+  <main id="home-container">
+    <div class="google-logo">
+      <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+    </div>
+
+    <div class="search-box-outer">
+      <div class="search-bar-inner">
+        <svg class="search-icon-svg" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input type="text" id="home-input" class="search-input" placeholder="在 Google 上搜索，或输入 site: 语法..." autocomplete="off" />
+      </div>
+      <ul id="home-suggestions" class="suggestions-list"></ul>
+    </div>
+
+    <div class="home-buttons">
+      <button class="g-btn" onclick="performSearch(document.getElementById('home-input').value)">Google 搜索</button>
+      <button class="g-btn" onclick="luckySearch()">手气不错</button>
+    </div>
+
+    <div class="lang-hint">
+      Google 提供：<a onclick="quickSearch('TypeScript')">TypeScript</a> <a onclick="quickSearch('PageRank 算法')">PageRank</a> <a onclick="quickSearch('搜索引擎')">搜索引擎</a> <a onclick="quickSearch('React')">React</a>
+    </div>
+  </main>
+
+  <!-- 2. Search Results View -->
+  <div id="results-container">
+    <div class="top-header-bar">
+      <div class="top-header-row">
+        <div class="top-left-group">
+          <a class="mini-logo" href="/" onclick="backToHome(event)">
+            <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+          </a>
+          <div class="top-search-wrap">
+            <div class="search-bar-inner" style="height: 44px;">
+              <input type="text" id="top-input" class="search-input" autocomplete="off" />
+              <svg class="search-icon-svg" style="margin-right: 0; cursor: pointer;" onclick="performSearch(document.getElementById('top-input').value)" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            </div>
+            <ul id="top-suggestions" class="suggestions-list"></ul>
+          </div>
+        </div>
+
+        <!-- Right group in Results Header -->
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button class="header-btn" onclick="openCrawlerModal()"><span>🕷️</span> 爬取建库</button>
+          <button class="header-btn" onclick="toggleTheme()"><span class="results-theme-icon">🌙</span></button>
+          <div class="user-avatar" style="width: 32px; height: 32px;" onclick="toggleAccountMenu(event)">G</div>
+        </div>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="tabs-bar">
+        <div class="tab-item active" data-cat="all" onclick="changeCategory(event, 'all')">全部</div>
+        <div class="tab-item" data-cat="Technology" onclick="changeCategory(event, 'Technology')">科技</div>
+        <div class="tab-item" data-cat="Programming" onclick="changeCategory(event, 'Programming')">编程开发</div>
+        <div class="tab-item" data-cat="Algorithm" onclick="changeCategory(event, 'Algorithm')">算法研究</div>
+      </div>
+    </div>
+
+    <!-- Main Results & Knowledge Box -->
+    <div class="results-main-layout">
+      <div class="results-column">
+        <div id="stats-banner" class="stats-info"></div>
+        <div id="results-list"></div>
+
+        <!-- Pagination -->
+        <div class="pagination-bar" id="pagination-wrap" style="display: none;">
+          <div class="pager-google">
+            <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">o</span><span class="g-green">g</span><span class="g-red">l</span><span class="g-blue">e</span>
+          </div>
+          <div class="pager-pages" id="pager-list"></div>
+        </div>
+      </div>
+
+      <!-- Knowledge Panel on the Right -->
+      <div class="knowledge-column" id="knowledge-panel">
+        <div class="knowledge-box">
+          <div class="kp-title" id="kp-title">Google 搜索引擎</div>
+          <div class="kp-subtitle" id="kp-subtitle">TypeScript 全功能检索架构</div>
+          <div class="kp-desc" id="kp-desc">结合 BM25 词频关联算法与 PageRank 网页权威度图分析，支持短语精准匹配、反向排除及即时网页抓取。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Web Crawler Modal -->
+  <div class="modal-backdrop" id="crawler-modal">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>🕷️ 动态网页爬取与索引</span>
+        <button class="modal-close" onclick="closeCrawlerModal()">&times;</button>
+      </div>
+      <div class="modal-form-group">
+        <label>目标网页网址 (URL)</label>
+        <input type="url" id="crawl-url" class="modal-input" placeholder="https://example.com" value="https://bun.sh" />
+      </div>
+      <div class="modal-form-group">
+        <label>最大抓取页面数 (Max Pages)</label>
+        <input type="number" id="crawl-pages" class="modal-input" value="3" min="1" max="10" />
+      </div>
+      <button class="modal-btn" id="crawl-submit-btn" onclick="startCrawl()">开始抓取并建立索引</button>
+      <div class="crawl-status" id="crawl-status-text"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div>中国 · 基于 IP 地址 · TypeScript 搜索引擎内核 (BM25 + PageRank)</div>
+    <div style="display: flex; gap: 16px;">
+      <a href="#" style="color: inherit; text-decoration: none;" onclick="quickSearch('隐私权保护')">隐私权</a>
+      <a href="#" style="color: inherit; text-decoration: none;" onclick="quickSearch('服务条款')">条款</a>
+      <a href="#" style="color: inherit; text-decoration: none;" onclick="openCrawlerModal()">爬虫设置</a>
+    </div>
+  </footer>
+
+  <script>
+    let currentQuery = '';
+    let currentPage = 1;
+    let currentCategory = 'all';
+
+    const homeContainer = document.getElementById('home-container');
+    const resultsContainer = document.getElementById('results-container');
+    const homeTopNav = document.getElementById('home-top-nav');
+    const homeInput = document.getElementById('home-input');
+    const topInput = document.getElementById('top-input');
+    const homeSug = document.getElementById('home-suggestions');
+    const topSug = document.getElementById('top-suggestions');
+    const appsPopover = document.getElementById('apps-popover');
+    const accountPopover = document.getElementById('account-popover');
+
+    // Popover Toggles
+    function toggleAppsMenu(e) {
+      e.stopPropagation();
+      accountPopover.style.display = 'none';
+      appsPopover.style.display = appsPopover.style.display === 'block' ? 'none' : 'block';
+    }
+
+    async function toggleAccountMenu(e) {
+      e.stopPropagation();
+      appsPopover.style.display = 'none';
+      const isVisible = accountPopover.style.display === 'block';
+      if (!isVisible) {
+        try {
+          const res = await fetch('/api/stats');
+          const stats = await res.json();
+          document.getElementById('acc-doc-count').innerHTML = `<strong>索引文档：</strong>${stats.totalDocs} 篇（平均词长 ${stats.avgDocLength}）`;
+        } catch {}
+        accountPopover.style.display = 'block';
+      } else {
+        accountPopover.style.display = 'none';
+      }
+    }
+
+    // Setup Autocomplete
+    function bindAutocomplete(inputElem, sugElem) {
+      let debounceTimer = null;
+      inputElem.addEventListener('input', (e) => {
+        clearTimeout(debounceTimer);
+        const q = e.target.value.trim();
+        if (!q) { sugElem.style.display = 'none'; return; }
+
+        debounceTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`/api/suggest?q=${encodeURIComponent(q)}`);
+            const data = await res.json();
+            if (data.suggestions && data.suggestions.length > 0) {
+              sugElem.innerHTML = data.suggestions.map(item => `
+                <li class="suggestion-item" onclick="selectSuggestion('${item}')">
+                  <svg class="sug-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                  <span>${item}</span>
+                </li>
+              `).join('');
+              sugElem.style.display = 'block';
+            } else {
+              sugElem.style.display = 'none';
+            }
+          } catch(err) {
+            sugElem.style.display = 'none';
+          }
+        }, 150);
+      });
+
+      inputElem.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          sugElem.style.display = 'none';
+          performSearch(inputElem.value);
+        }
+      });
+    }
+
+    bindAutocomplete(homeInput, homeSug);
+    bindAutocomplete(topInput, topSug);
+
+    // Global Click Close
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-box-outer') && !e.target.closest('.top-search-wrap')) {
+        homeSug.style.display = 'none';
+        topSug.style.display = 'none';
+      }
+      if (!e.target.closest('#apps-popover') && !e.target.closest('.icon-btn')) {
+        appsPopover.style.display = 'none';
+      }
+      if (!e.target.closest('#account-popover') && !e.target.closest('.user-avatar')) {
+        accountPopover.style.display = 'none';
+      }
+    });
+
+    function selectSuggestion(text) {
+      homeInput.value = text;
+      topInput.value = text;
+      homeSug.style.display = 'none';
+      topSug.style.display = 'none';
+      performSearch(text);
+    }
+
+    function quickSearch(text) {
+      appsPopover.style.display = 'none';
+      accountPopover.style.display = 'none';
+      homeInput.value = text;
+      performSearch(text);
+    }
+    async function performSearch(query, page = 1, category = currentCategory, updateUrl = true) {
+      if (!query || !query.trim()) return;
+      currentQuery = query.trim();
+      currentPage = page;
+      currentCategory = category || 'all';
+
+      // Synchronize category tab active state
+      document.querySelectorAll('.tab-item').forEach(el => {
+        if (el.getAttribute('data-cat') === currentCategory) {
+          el.classList.add('active');
+        } else {
+          el.classList.remove('active');
+        }
+      });
+
+      // Bind parameters to browser URL
+      if (updateUrl) {
+        const params = new URLSearchParams();
+        params.set('q', currentQuery);
+        if (currentPage > 1) params.set('page', currentPage.toString());
+        if (currentCategory && currentCategory !== 'all') params.set('category', currentCategory);
+        const newUrl = '/search?' + params.toString();
+        window.history.pushState({ q: currentQuery, page: currentPage, category: currentCategory }, '', newUrl);
+      }
+
+      document.title = `${currentQuery} - Google 搜索`;
+      appsPopover.style.display = 'none';
+      accountPopover.style.display = 'none';
+      homeContainer.style.display = 'none';
+      homeTopNav.style.display = 'none';
+      resultsContainer.style.display = 'block';
+      homeInput.value = currentQuery;
+      topInput.value = currentQuery;
+      window.scrollTo(0, 0);
+
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(currentQuery)}&page=${currentPage}&category=${encodeURIComponent(currentCategory)}`);
+        const data = await res.json();
+        renderResults(data);
+      } catch (err) {
+        document.getElementById('results-list').innerHTML = `<p style="color:red; margin-top:20px;">搜索服务发生异常，请稍后重试。</p>`;
+      }
+    }
+    function renderResults(data) {
+      const stats = document.getElementById('stats-banner');
+      stats.innerText = `找到约 ${data.total} 条结果 （用时 ${data.time} 秒）`;
+
+      const listElem = document.getElementById('results-list');
+      if (data.results.length === 0) {
+        listElem.innerHTML = `
+          <div style="margin-top: 30px; font-size: 15px; line-height: 1.8;">
+            <p>找不到和您查询的 <b>${data.query}</b> 相符的内容或信息。</p>
+            <p style="margin-top: 10px; color: var(--text-muted);">建议：</p>
+            <ul style="margin-left: 20px; color: var(--text-muted);">
+              <li>请检查输入字词有无错误。</li>
+              <li>请尝试其他查询词或更宽泛的关键字。</li>
+              <li>点击右上角【动态爬取建库】添加更多网络站点。</li>
+            </ul>
+          </div>
+        `;
+        document.getElementById('pagination-wrap').style.display = 'none';
+        return;
+      }
+
+      listElem.innerHTML = data.results.map(r => `
+        <div class="result-card">
+          <a class="result-url-row" href="${r.url}" target="_blank">
+            <img class="result-favicon" src="${r.favicon || 'https://www.google.com/favicon.ico'}" onerror="this.src='https://www.google.com/favicon.ico'" />
+            <span class="result-url-text">${r.url}</span>
+          </a>
+          <div>
+            <a class="result-title-link" href="${r.url}" target="_blank">${r.title}</a>
+            <span class="badge-metrics">
+              <span class="score-badge" title="综合评分">Score: ${r.score}</span>
+              <span class="score-badge" style="background:#e6f4ea; color:#137333;" title="BM25 词频匹配度">BM25: ${r.bm25Score}</span>
+              <span class="score-badge" style="background:#fef7e0; color:#b06000;" title="PageRank 权威度">PR: ${r.pageRank}</span>
+            </span>
+          </div>
+          <div class="result-snippet-text">${r.snippet}</div>
+        </div>
+      `).join('');
+
+      // Render pagination
+      const pagerWrap = document.getElementById('pagination-wrap');
+      const pagerList = document.getElementById('pager-list');
+      if (data.totalPages > 1) {
+        pagerWrap.style.display = 'flex';
+        let pagerHtml = '';
+        for (let i = 1; i <= data.totalPages; i++) {
+          pagerHtml += `<div class="page-num ${i === data.page ? 'active' : ''}" onclick="performSearch(currentQuery, ${i}, currentCategory, true)">${i}</div>`;
+        }
+        pagerList.innerHTML = pagerHtml;
+      } else {
+        pagerWrap.style.display = 'none';
+      }
+
+      // Context Knowledge Panel
+      const kp = document.getElementById('knowledge-panel');
+      const qLower = currentQuery.toLowerCase();
+      if (qLower.includes('pagerank') || qLower.includes('算法')) {
+        kp.style.display = 'block';
+        document.getElementById('kp-title').innerText = 'PageRank 算法';
+        document.getElementById('kp-subtitle').innerText = '网页权威级别评定算法';
+        document.getElementById('kp-desc').innerText = 'PageRank 是 Google 创始人拉里·佩奇与谢尔盖·布林开发的核心链接分析算法，通过模拟随机网页冲浪者（Random Surfer）在互联超链接网络中的转移概率分布来计算网页重要性。';
+      } else if (qLower.includes('typescript') || qLower.includes('ts')) {
+        kp.style.display = 'block';
+        document.getElementById('kp-title').innerText = 'TypeScript';
+        document.getElementById('kp-subtitle').innerText = '强类型编程语言';
+        document.getElementById('kp-desc').innerText = 'TypeScript 是由微软开发的开源编程语言，它是 JavaScript 的一个严格超集，添加了可选的静态类型与基于类的面向对象编程特性。';
+      } else {
+        kp.style.display = 'none';
+      }
+    }
+
+    function changeCategory(e, cat) {
+      currentCategory = cat || 'all';
+      if (currentQuery) {
+        performSearch(currentQuery, 1, currentCategory, true);
+      }
+    }
+
+    async function luckySearch() {
+      const q = homeInput.value.trim() || "Google";
+      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      if (data.results && data.results.length > 0) {
+        window.open(data.results[0].url, '_blank');
+      } else {
+        performSearch(q);
+      }
+    }
+
+    function backToHome(e, updateUrl = true) {
+      if (e) e.preventDefault();
+      currentQuery = '';
+      currentPage = 1;
+      currentCategory = 'all';
+      document.title = 'Google';
+      if (updateUrl) {
+        window.history.pushState(null, '', '/');
+      }
+      appsPopover.style.display = 'none';
+      accountPopover.style.display = 'none';
+      homeTopNav.style.display = 'flex';
+      homeContainer.style.display = 'flex';
+      resultsContainer.style.display = 'none';
+      homeInput.value = '';
+      topInput.value = '';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      const icon = isDark ? '🌙' : '☀️';
+      document.getElementById('theme-icon').innerText = icon;
+      document.querySelectorAll('.results-theme-icon').forEach(el => el.innerText = icon);
+    }
+
+    // Crawler Modal Functions
+    function openCrawlerModal() {
+      appsPopover.style.display = 'none';
+      accountPopover.style.display = 'none';
+      document.getElementById('crawler-modal').style.display = 'flex';
+    }
+    function closeCrawlerModal() {
+      document.getElementById('crawler-modal').style.display = 'none';
+      document.getElementById('crawl-status-text').innerText = '';
+    }
+    async function startCrawl() {
+      const url = document.getElementById('crawl-url').value.trim();
+      const pages = parseInt(document.getElementById('crawl-pages').value) || 3;
+      const btn = document.getElementById('crawl-submit-btn');
+      const status = document.getElementById('crawl-status-text');
+
+      if (!url) return;
+      btn.disabled = true;
+      btn.innerText = '正在抓取并建立倒排索引...';
+      status.innerText = `正在连接 ${url} 进行深层解析与图谱重排...`;
+
+      try {
+        const res = await fetch('/api/crawl', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, maxPages: pages, maxDepth: 2 })
+        });
+        const data = await res.json();
+        status.innerText = `✅ 抓取完成！成功索引 ${data.crawled} 个页面，索引库总规模 ${data.totalDocs} 篇。`;
+        setTimeout(() => {
+          closeCrawlerModal();
+          btn.disabled = false;
+          btn.innerText = '开始抓取并建立索引';
+          if (currentQuery) performSearch(currentQuery, 1);
+        }, 1500);
+      } catch (err) {
+        status.innerText = '❌ 抓取失败，请检查网络或目标 URL。';
+        btn.disabled = false;
+        btn.innerText = '开始抓取并建立索引';
+      }
+    }
+
+    // URL Query Parameter Sync & Browser History Routing
+    function loadFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('q');
+      const page = parseInt(params.get('page') || '1', 10);
+      const category = params.get('category') || 'all';
+
+      if (q && q.trim()) {
+        performSearch(q.trim(), page, category, false);
+      } else {
+        backToHome(null, false);
+      }
+    }
+
+    window.addEventListener('popstate', () => {
+      loadFromUrl();
+    });
+
+    // Initialize state on page load
+    loadFromUrl();
+  </script>
+</body>
+</html>

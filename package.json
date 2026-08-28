@@ -1,0 +1,20 @@
+{
+  "name": "google-search-ts",
+  "version": "1.0.0",
+  "description": "A high-performance Google-like Search Engine built with TypeScript, featuring BM25, PageRank, Inverted Index, Crawler, and a Google UI.",
+  "main": "src/server.ts",
+  "scripts": {
+    "start": "bun run src/server.ts",
+    "dev": "bun --watch src/server.ts",
+    "test": "bun test"
+  },
+  "keywords": ["search-engine", "typescript", "bm25", "pagerank", "inverted-index", "google-clone"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  }
+}

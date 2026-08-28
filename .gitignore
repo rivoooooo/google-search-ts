@@ -1,0 +1,8 @@
+# macOS System Files
+.DS_Store
+
+# Node / Bun
+node_modules/
+dist/
+.env
+.env.local
